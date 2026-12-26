@@ -22,6 +22,7 @@ class MainActivity : Activity() {
     private var uri = ""
     private var idle: CharSequence = ""
     private var triedHls = false
+    private var lastBack = 0L
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
@@ -65,6 +66,13 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() { player.release(); super.onDestroy() }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        val now = SystemClock.elapsedRealtime()
+        if (lastBack != 0L && now - lastBack < 2000) finish()
+        else { lastBack = now; Toast.makeText(this, "再按一次返回键退出", Toast.LENGTH_SHORT).show() }
+    }
 
     override fun dispatchKeyEvent(e: KeyEvent) =
         (e.keyCode != KeyEvent.KEYCODE_BACK && view.dispatchKeyEvent(e)) || super.dispatchKeyEvent(e)
